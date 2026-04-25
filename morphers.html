@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MORPHERS — Digital Syndicate</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --crimson:#8B0000;--deep:#1a0000;--blood:#6B0000;
+  --ember:#C0392B;--fire:#E74C3C;--gold:#D4A847;
+  --light:#F5E6E6;--muted:#A08080;
+  --bg-darkness: 0;
+}
+html{scroll-behavior:smooth}
+body{
+  background:#0d0000;
+  color:var(--light);
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+  transition:background 0.3s ease;
+}
+
+/* CURSOR */
+#cur{
+  position:fixed;
+  width:10px;height:10px;
+  background:var(--fire);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:9999;
+  left:0;top:0;
+  will-change:transform;
+  box-shadow:0 0 12px rgba(231,76,60,0.8);
+}
+#curRing{
+  position:fixed;
+  width:32px;height:32px;
+  border:1.5px solid rgba(231,76,60,0.55);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:9998;
+  left:0;top:0;
+  will-change:transform;
+  transition:width 0.25s,height 0.25s,border-color 0.25s;
+}
+#curRing.hover{width:48px;height:48px;border-color:rgba(231,76,60,0.9)}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.4rem 4rem;
+  background:linear-gradient(to bottom,rgba(13,0,0,0.96),transparent);
+  backdrop-filter:blur(3px);
+}
+.logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;letter-spacing:0.15em;
+  color:var(--fire);
+  text-shadow:0 0 40px rgba(231,76,60,0.5);
+}
+.logo span{color:var(--gold)}
+nav ul{list-style:none;display:flex;gap:2.5rem}
+nav a{color:var(--muted);text-decoration:none;font-size:0.78rem;letter-spacing:0.2em;text-transform:uppercase;transition:color 0.3s;font-weight:500}
+nav a:hover{color:var(--fire)}
+.nav-cta{
+  background:transparent;border:1px solid var(--ember);color:var(--fire);
+  padding:0.55rem 1.4rem;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;
+  cursor:none;font-family:'DM Sans',sans-serif;transition:all 0.3s;border-radius:2px;font-weight:500;
+}
+.nav-cta:hover{background:var(--ember);color:#fff}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  position:relative;overflow:hidden;text-align:center;padding:6rem 2rem 4rem;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 40%,rgba(139,0,0,0.55) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 40% at 80% 80%,rgba(180,0,0,0.2) 0%,transparent 60%),
+    radial-gradient(ellipse 30% 30% at 10% 20%,rgba(100,0,0,0.3) 0%,transparent 60%),
+    #0d0000;
+  z-index:0;
+}
+.cursor-glow{
+  position:fixed;
+  width:500px;height:500px;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:1;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(139,0,0,0.18) 0%,transparent 70%);
+  will-change:transform;
+  transition:opacity 0.3s;
+}
+.grid-lines{
+  position:absolute;inset:0;z-index:1;
+  background-image:
+    linear-gradient(rgba(139,0,0,0.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(139,0,0,0.06) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+.hero-content{position:relative;z-index:2}
+.overline{
+  font-size:0.72rem;letter-spacing:0.4em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1.5rem;font-weight:400;
+  animation:fadeUp 0.8s ease both;
+}
+.hero h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5rem,14vw,12rem);
+  line-height:0.88;letter-spacing:0.02em;
+  color:#fff;
+  text-shadow:0 0 80px rgba(139,0,0,0.8),0 0 160px rgba(139,0,0,0.4);
+  animation:fadeUp 0.9s 0.1s ease both;
+  margin-bottom:0.2rem;
+}
+.hero h1 em{
+  font-family:'Playfair Display',serif;
+  font-style:italic;color:var(--fire);font-size:0.75em;
+  display:block;text-shadow:0 0 60px rgba(231,76,60,0.7);
+}
+.hero-sub{
+  font-size:1.05rem;color:var(--muted);
+  max-width:500px;margin:2rem auto 0;
+  line-height:1.8;font-weight:300;
+  animation:fadeUp 1s 0.2s ease both;
+}
+.hero-ctas{
+  display:flex;gap:1rem;justify-content:center;
+  margin-top:2.8rem;animation:fadeUp 1s 0.35s ease both;
+}
+.btn-primary{
+  background:var(--ember);color:#fff;
+  padding:0.9rem 2.4rem;border:none;
+  font-size:0.82rem;letter-spacing:0.15em;text-transform:uppercase;
+  font-family:'DM Sans',sans-serif;font-weight:500;
+  cursor:none;border-radius:3px;transition:all 0.3s;
+  box-shadow:0 4px 30px rgba(139,0,0,0.5);
+}
+.btn-primary:hover{background:var(--fire);box-shadow:0 6px 40px rgba(231,76,60,0.6);transform:translateY(-2px)}
+.btn-ghost{
+  background:transparent;color:var(--light);
+  padding:0.9rem 2.4rem;border:1px solid rgba(245,230,230,0.2);
+  font-size:0.82rem;letter-spacing:0.15em;text-transform:uppercase;
+  font-family:'DM Sans',sans-serif;font-weight:500;
+  cursor:none;border-radius:3px;transition:all 0.3s;
+}
+.btn-ghost:hover{border-color:var(--fire);color:var(--fire)}
+.scroll-hint{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  z-index:2;display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+  animation:fadeUp 1s 0.6s ease both;
+}
+.scroll-line{width:1px;height:60px;background:linear-gradient(to bottom,var(--ember),transparent);animation:scrollPulse 2s infinite}
+.scroll-label{font-size:0.65rem;letter-spacing:0.3em;color:var(--muted);text-transform:uppercase}
+
+/* MARQUEE */
+.marquee-wrap{
+  overflow:hidden;border-top:1px solid rgba(139,0,0,0.3);
+  border-bottom:1px solid rgba(139,0,0,0.3);
+  background:rgba(139,0,0,0.08);padding:1rem 0;
+}
+.marquee-track{
+  display:flex;gap:3rem;white-space:nowrap;
+  animation:marquee 20s linear infinite;
+  font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:0.2em;color:var(--muted);
+}
+.marquee-track span{color:var(--fire);margin:0 0.5rem}
+
+/* SECTIONS */
+.section{padding:7rem 4rem}
+.section-label{font-size:0.7rem;letter-spacing:0.35em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;font-weight:400}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,6vw,5.5rem);line-height:0.9;color:#fff;margin-bottom:1rem}
+.section-title em{font-family:'Playfair Display',serif;font-style:italic;color:var(--fire)}
+.section-body{color:var(--muted);max-width:440px;line-height:1.85;font-weight:300;font-size:0.95rem}
+
+/* SERVICES */
+.services-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:1px;margin-top:5rem;border:1px solid rgba(139,0,0,0.2);
+}
+.service-card{
+  padding:2.5rem 2rem;background:#0d0000;
+  border:1px solid rgba(139,0,0,0.15);
+  transition:all 0.4s ease;position:relative;overflow:hidden;
+}
+.service-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,transparent,var(--ember),transparent);
+  transform:scaleX(0);transition:transform 0.4s;
+}
+.service-card:hover::before{transform:scaleX(1)}
+.service-card:hover{background:rgba(139,0,0,0.1);transform:translateY(-3px)}
+.service-num{font-family:'Bebas Neue',sans-serif;font-size:0.85rem;letter-spacing:0.2em;color:rgba(139,0,0,0.4);margin-bottom:0.5rem}
+.service-name{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:0.06em;color:#fff;margin-bottom:0.8rem}
+.service-desc{font-size:0.85rem;color:var(--muted);line-height:1.75;font-weight:300}
+
+/* ABOUT */
+.about-split{
+  display:grid;grid-template-columns:1fr 1fr;gap:6rem;
+  padding:7rem 4rem;align-items:center;
+  background:linear-gradient(135deg,rgba(139,0,0,0.07) 0%,transparent 60%);
+  border-top:1px solid rgba(139,0,0,0.15);
+}
+.about-visual{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  min-height:300px;
+}
+.about-ring{
+  width:260px;height:260px;border-radius:50%;
+  border:1px solid rgba(139,0,0,0.3);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.about-ring::before{
+  content:'';position:absolute;inset:-20px;border-radius:50%;
+  border:1px solid rgba(139,0,0,0.12);
+}
+.about-ring::after{
+  content:'';position:absolute;inset:-45px;border-radius:50%;
+  border:1px solid rgba(139,0,0,0.06);
+}
+.about-inner{
+  width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(139,0,0,0.35),rgba(13,0,0,0.8));
+  border:1px solid rgba(139,0,0,0.4);
+  display:flex;align-items:center;justify-content:center;
+}
+.about-inner-text{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.8rem;color:var(--fire);letter-spacing:0.1em;
+  text-shadow:0 0 30px rgba(231,76,60,0.5);
+}
+
+/* PROCESS */
+.process{padding:7rem 4rem;border-top:1px solid rgba(139,0,0,0.15)}
+.process-steps{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:2rem;margin-top:4rem;position:relative;
+}
+.process-steps::before{
+  content:'';position:absolute;top:2rem;left:0;right:0;height:1px;
+  background:linear-gradient(to right,transparent,rgba(139,0,0,0.3),var(--ember),rgba(139,0,0,0.3),transparent);
+}
+.step{padding-top:5rem;position:relative}
+.step-dot{
+  position:absolute;top:1.6rem;left:0;width:10px;height:10px;
+  border-radius:50%;background:var(--ember);
+  box-shadow:0 0 15px rgba(231,76,60,0.6);
+}
+.step-num{font-family:'Bebas Neue',sans-serif;font-size:4rem;color:rgba(139,0,0,0.15);line-height:1;margin-bottom:0.5rem}
+.step-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:0.06em;color:#fff;margin-bottom:0.6rem}
+.step-text{font-size:0.83rem;color:var(--muted);line-height:1.75;font-weight:300}
+
+/* CTA BAND */
+.cta-band{
+  padding:6rem 4rem;text-align:center;
+  background:linear-gradient(to bottom,transparent,rgba(139,0,0,0.15),transparent);
+  border-top:1px solid rgba(139,0,0,0.15);border-bottom:1px solid rgba(139,0,0,0.15);
+  position:relative;overflow:hidden;
+}
+.cta-band::before{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(139,0,0,0.25) 0%,transparent 70%);
+  pointer-events:none;
+}
+.cta-band h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,5rem);color:#fff;margin-bottom:1.5rem;position:relative;z-index:1}
+.cta-band p{color:var(--muted);font-size:1rem;max-width:430px;margin:0 auto 2.5rem;position:relative;z-index:1;font-weight:300;line-height:1.8}
+
+/* FOOTER */
+footer{
+  padding:3rem 4rem;border-top:1px solid rgba(139,0,0,0.2);
+  display:flex;justify-content:space-between;align-items:center;
+  background:rgba(0,0,0,0.4);
+}
+.footer-brand{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--fire);letter-spacing:0.15em}
+.footer-links{display:flex;gap:2rem}
+.footer-links a{font-size:0.75rem;letter-spacing:0.15em;color:var(--muted);text-decoration:none;text-transform:uppercase;transition:color 0.3s;cursor:none}
+.footer-links a:hover{color:var(--fire)}
+.footer-copy{font-size:0.72rem;color:rgba(160,128,128,0.4);letter-spacing:0.1em}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);
+  background:rgba(13,0,0,0.95);border:1px solid rgba(139,0,0,0.4);
+  color:var(--light);padding:1rem 2rem;border-radius:4px;
+  font-size:0.82rem;letter-spacing:0.1em;
+  z-index:9999;opacity:0;transition:all 0.4s ease;pointer-events:none;
+  text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast strong{color:var(--fire);display:block;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:0.15em;margin-bottom:0.2rem}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes scrollPulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.8s ease,transform 0.8s ease}
+.revealed{opacity:1;transform:translateY(0)}
+
+@media(max-width:768px){
+  nav{padding:1.2rem 1.5rem}nav ul{display:none}
+  .section,.process,.cta-band{padding:5rem 1.5rem}
+  .about-split{grid-template-columns:1fr;padding:5rem 1.5rem;gap:3rem}
+  footer{flex-direction:column;gap:1.5rem;text-align:center;padding:2rem 1.5rem}
+  .footer-links{flex-wrap:wrap;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="curRing"></div>
+<div class="cursor-glow" id="glow"></div>
+<div class="toast" id="toast"><strong>Coming Soon</strong>We're setting this up — check back shortly.</div>
+
+<nav>
+  <div class="logo">MOR<span>PHERS</span></div>
+  <ul>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get Started</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="grid-lines"></div>
+  <div class="hero-content">
+    <p class="overline">Digital Syndicate · Born from the underground</p>
+    <h1>MORPHERS<em>We shape. You win.</em></h1>
+    <p class="hero-sub">We're not an agency. We're a crew that actually gets things done — building sites, reclaiming accounts, killing what shouldn't exist online, and automating what slows you down.</p>
+    <div class="hero-ctas">
+      <button class="btn-primary" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">See What We Do</button>
+      <button class="btn-ghost" onclick="joinCommunity()">Join the Crew</button>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span class="scroll-label">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>WEB DEVELOPMENT</span>●<span>ACCOUNT RECOVERY</span>●<span>BOT ENGINEERING</span>●<span>ACCOUNT REMOVAL</span>●<span>MORPHERS</span>●<span>DIGITAL SOLUTIONS</span>●<span>COMMUNITY</span>●
+    <span>WEB DEVELOPMENT</span>●<span>ACCOUNT RECOVERY</span>●<span>BOT ENGINEERING</span>●<span>ACCOUNT REMOVAL</span>●<span>MORPHERS</span>●<span>DIGITAL SOLUTIONS</span>●<span>COMMUNITY</span>●
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="section" id="services">
+  <div class="reveal">
+    <p class="section-label">What We Do</p>
+    <h2 class="section-title">We fix things<br><em>others won't touch</em></h2>
+    <p class="section-body">Whether you're locked out, building from scratch, or need something gone — we've been in these trenches long enough to know exactly what to do.</p>
+  </div>
+  <div class="services-grid reveal">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <div class="service-name">Web Development</div>
+      <p class="service-desc">Your website is your handshake. We build fast, clean, and sharp — the kind of site that makes people stop scrolling and actually reach out.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <div class="service-name">Account Recovery</div>
+      <p class="service-desc">Locked out? Hacked? Suspended? We know the routes back in. Social media, emails, business accounts — if there's a way, we'll find it.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <div class="service-name">Account Removal</div>
+      <p class="service-desc">Some things need to disappear. Fake profiles, old accounts, unwanted content — we handle the removal quietly and completely.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">04</div>
+      <div class="service-name">Bot Development</div>
+      <p class="service-desc">Stop doing manually what a bot can handle in seconds. We build custom bots for Discord, Telegram, WhatsApp — built for your exact workflow.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">05</div>
+      <div class="service-name">Community</div>
+      <p class="service-desc">Morphers isn't just a service. It's people — hustlers, builders, fixers. Come as a client, stay as part of the crew.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">06</div>
+      <div class="service-name">Consultation</div>
+      <p class="service-desc">Not sure what you need? Talk to us first. We'll cut through the noise and tell you exactly what move to make — no upselling, no fluff.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<div class="about-split" id="about">
+  <div class="about-visual reveal">
+    <div class="about-ring">
+      <div class="about-inner">
+        <span class="about-inner-text">MPH</span>
+      </div>
+    </div>
+  </div>
+  <div class="reveal">
+    <p class="section-label">Who We Are</p>
+    <h2 class="section-title">Built different.<br><em>On purpose.</em></h2>
+    <p class="section-body" style="margin-bottom:1.5rem">Morphers didn't start in a boardroom. It started with real problems — accounts gone, sites broken, automation needed — and real people who knew how to solve them.</p>
+    <p class="section-body" style="margin-bottom:1.5rem">We've grown into a tight-knit syndicate of specialists. No layers of management, no ticket queues. You reach us, we move.</p>
+    <p class="section-body">Every service we offer is something we've actually done — not something we googled before your call.</p>
+  </div>
+</div>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="reveal">
+    <p class="section-label">How It Works</p>
+    <h2 class="section-title">No runaround.<br><em>Just results.</em></h2>
+  </div>
+  <div class="process-steps">
+    <div class="step reveal">
+      <div class="step-dot"></div>
+      <div class="step-num">01</div>
+      <div class="step-title">Reach Out</div>
+      <p class="step-text">Come through on Telegram, WhatsApp, or email. Tell us what's going on — we're not the type to leave messages on read.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-dot"></div>
+      <div class="step-num">02</div>
+      <div class="step-title">We Look at It</div>
+      <p class="step-text">We assess the situation honestly. If we can handle it — and we usually can — we tell you what it'll take and how long.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-dot"></div>
+      <div class="step-num">03</div>
+      <div class="step-title">We Get to Work</div>
+      <p class="step-text">No delays, no middlemen. The person you talked to is the person solving your problem. You'll know what's happening as it happens.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-dot"></div>
+      <div class="step-num">04</div>
+      <div class="step-title">Done Right</div>
+      <p class="step-text">We hand it over when it's actually done — not when the clock runs out. Your satisfaction isn't a bonus. It's the whole point.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="cta-band" id="contact">
+  <h2 class="reveal">Got a problem?<br>Let's talk.</h2>
+  <p class="reveal">No forms, no bots, no automated replies. Just real people who know their craft and get back to you fast.</p>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap" class="reveal">
+    <a href="mailto:p81226449@gmail.com" style="text-decoration:none"><button class="btn-primary">Email Us Directly</button></a>
+    <button class="btn-ghost" onclick="joinCommunity()">Join the Community</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">MORPHERS</div>
+  <div class="footer-links">
+    <a href="https://t.me/team_morphers" target="_blank" rel="noopener">Telegram</a>
+    <a href="#" onclick="showToast(event)">Discord</a>
+    <a href="#" onclick="showToast(event)">WhatsApp</a>
+    <a href="mailto:p81226449@gmail.com">Email</a>
+  </div>
+  <div class="footer-copy">© 2026 Morphers. All rights reserved.</div>
+</footer>
+
+<script>
+// --- CURSOR ---
+const cur = document.getElementById('cur');
+const ring = document.getElementById('curRing');
+const glow = document.getElementById('glow');
+let mx = window.innerWidth/2, my = window.innerHeight/2;
+let rx = mx, ry = my;
+let raf;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX;
+  my = e.clientY;
+  cur.style.transform = `translate(${mx - 5}px, ${my - 5}px)`;
+  glow.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
+
+  // Color shift: left = darker crimson, right/up = lighter
+  const xRatio = mx / window.innerWidth;   // 0 left → 1 right
+  const yRatio = my / window.innerHeight;  // 0 top → 1 bottom
+  const brightness = Math.round(13 + xRatio * 22);  // 13 → 35
+  const redness = Math.round(0 + (1 - yRatio) * 18); // 0 → 18
+  document.body.style.background = `rgb(${brightness + redness}, ${Math.round(redness * 0.1)}, ${Math.round(redness * 0.1)})`;
+});
+
+function lerpRing() {
+  rx += (mx - rx) * 0.14;
+  ry += (my - ry) * 0.14;
+  ring.style.transform = `translate(${rx - 16}px, ${ry - 16}px)`;
+  requestAnimationFrame(lerpRing);
+}
+lerpRing();
+
+document.querySelectorAll('a, button, .service-card').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+});
+
+// --- TOAST ---
+let toastTimer;
+function showToast(e) {
+  if (e) e.preventDefault();
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function joinCommunity() {
+  window.open('https://t.me/team_morphers', '_blank');
+}
+
+// --- SCROLL REVEAL ---
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('revealed'); obs.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
